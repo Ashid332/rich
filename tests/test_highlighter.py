@@ -45,8 +45,8 @@ highlight_tests = [
         [
             Span(0, 1, "repr.tag_start"),
             Span(1, 5, "repr.tag_name"),
-            Span(5, 15, "repr.tag_contents"),
-            Span(15, 16, "repr.tag_end"),
+            Span(5, 14, "repr.tag_contents"),
+            Span(14, 15, "repr.tag_end"),
             Span(12, 14, "repr.number"),
         ],
     ),
@@ -461,3 +461,24 @@ def test_highlight_iso8601_regex(test: str, spans: List[Span]):
     highlighter.highlight(text)
     print(text.spans)
     assert text.spans == spans
+def test_repr_highlighter_adjacent_tags():
+    from rich.highlighter import ReprHighlighter
+    highlighter = ReprHighlighter()
+    text = highlighter("<a>content1</a><b>content2</b>")
+    tag_contents_spans = [
+        span for span in text.spans
+        if span.style == "repr.tag_contents"
+    ]
+    # <a> and <b> have empty contents, but </a> and </b> will have '/a' and '/b' as contents 
+    # because '/' is not valid in tag_name.
+    assert len(tag_contents_spans) == 2
+    assert text.plain[tag_contents_spans[0].start:tag_contents_spans[0].end] == "/a"
+    assert text.plain[tag_contents_spans[1].start:tag_contents_spans[1].end] == "/b"
+
+    text2 = highlighter("<MyClass args=\"a > b\">")
+    tag_contents_spans2 = [
+        span for span in text2.spans
+        if span.style == "repr.tag_contents"
+    ]
+    assert len(tag_contents_spans2) == 1
+    assert text2.plain[tag_contents_spans2[0].start:tag_contents_spans2[0].end] == " args=\"a > b\""

@@ -1,5 +1,6 @@
 import inspect
 from inspect import cleandoc, getdoc, getfile, isclass, ismodule, signature
+from pathlib import Path
 from typing import Any, Collection, Iterable, Optional, Tuple, Type, Union
 
 from .console import Group, RenderableType
@@ -97,7 +98,7 @@ class Inspect(JupyterMixin):
 
         callable_name = Text(name, style="inspect.callable")
         if source_filename:
-            callable_name.stylize(f"link file://{source_filename}")
+            callable_name.stylize(f"link {Path(source_filename).absolute().as_uri()}")
         signature_text = self.highlighter(_signature)
 
         qualname = name or getattr(obj, "__qualname__", name)
